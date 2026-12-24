@@ -4,7 +4,9 @@ A governance and reliability layer for AI agents. Warden sits between an agent a
 
 Built with UAE regulated industries in mind: it recognises Emirates ID numbers, +971 phone numbers and UAE IBANs, and its controls are mapped to the Central Bank of the UAE's responsible-AI guidance and the OWASP Top 10 for LLM applications.
 
-> **Status:** in design (Dec 2026). This README is the build plan; sections fill in as features ship. All demo data is synthetic.
+> **Status:** stage 1 foundation (Dec 2026). The gateway, policy engine, UAE PII masking, approval queue, hash-chained audit log and dashboard run end to end on synthetic data. Replay, Presidio and live tool execution are next; see [docs/ROADMAP.md](docs/ROADMAP.md). All demo data is synthetic.
+
+![Warden dashboard: step trace of an agent run](docs/images/run-trace.png)
 
 ## How one agent step flows through Warden
 
@@ -42,20 +44,72 @@ flowchart LR
 
 The full mapping lives in [docs/CONTROLS.md](docs/CONTROLS.md).
 
-## Roadmap
+## Run it locally
 
-- [ ] Gateway in front of the model, every call recorded, hash-chained audit log with a verify command
-- [ ] PII masking with UAE recognizers, per-agent tool allowlist, approval gate, injection screen
-- [ ] Replay a recorded run under a changed policy or model and show the difference
-- [ ] Red-team cases grouped by OWASP category; CI fails if a guardrail regresses
-- [ ] Dashboard: runs, step trace, approval queue, audit export
-- [ ] Demo: an agent tries to email a customer with an Emirates ID in the text; Warden masks it, holds the email for approval, and the audit entry appears
+Needs Python 3.12+ with [uv](https://docs.astral.sh/uv/) and Node 22+. No API key or database server needed: it uses a SQLite file and a stub model by default.
+
+```bash
+# 1. API on http://localhost:8000  (interactive docs at /docs)
+cd backend
+uv sync
+uv run python scripts/seed.py          # synthetic demo runs
+uv run uvicorn warden.main:app --reload
+
+# 2. Dashboard on http://localhost:5173  (second terminal)
+cd dashboard
+npm install
+npm run dev
+
+# Tests
+cd backend && uv run pytest
+```
+
+If the API isn't running, the dashboard falls back to bundled demo data, so it can also be hosted as a static site.
+
+To call the real Claude API, set `WARDEN_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `backend/.env` and run `uv sync --extra llm`. For Postgres, set `WARDEN_DATABASE_URL` and run `uv sync --extra postgres`.
+
+## How an agent uses it
+
+```text
+POST /v1/runs                       {"agent": "inbox-triage"}           -> run id
+POST /v1/runs/{id}/model            {"messages": [...]}                 -> masked, called, recorded
+POST /v1/runs/{id}/tool             {"tool": "send_email", "args": {}}  -> allow | approve | block
+POST /v1/runs/{id}/tool-result      {"tool": "...", "content": "..."}   -> screened for injection
+POST /v1/runs/{id}/end
+```
+
+The dashboard reads `/api/*`: overview, runs, approvals (approve or reject), audit log and chain verify, policies.
+
+## Project structure
+
+```text
+backend/
+  warden/
+    main.py            FastAPI app, loads policies at start
+    service.py         the guard pipeline: mask, decide, call or queue, record, audit
+    api/               gateway.py (what agents call), dashboard.py (what the UI reads)
+    guards/            pii.py (UAE recognizers), policy.py (YAML rules), injection.py
+    audit/chain.py     hash-chained append-only log + verify
+    recorder/          record and replay (stage 3)
+    llm/client.py      stub model or Claude API
+    models.py          tables: runs, steps, approvals, audit_chain, pii_vault
+  policies/            one YAML file per agent
+  scripts/seed.py      synthetic demo data
+  tests/               PII, policy, injection red-team cases, end-to-end gateway
+dashboard/
+  src/
+    api/               typed client, demo fixtures
+    pages/             Overview, Runs, RunDetail, Approvals, Audit, Policies
+    components/        layout and shared UI
+    styles.css         design tokens and styles
+docs/                  ARCHITECTURE, CONTROLS, DECISIONS, ROADMAP
+```
 
 ## Stack
 
-Python · FastAPI · Pydantic · Claude API (tool use) · Microsoft Presidio · Postgres · OpenTelemetry · pytest · GitHub Actions · React + TypeScript (Vite) · Docker Compose
+Python · FastAPI · Pydantic · SQLAlchemy (SQLite, Postgres-ready) · Claude API · pytest · Ruff · GitHub Actions · React + TypeScript (Vite)
 
-Architecture and data plan: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Why these: [docs/DECISIONS.md](docs/DECISIONS.md). Architecture and data: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What's next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ---
 Mariyam Pangarkar · [LinkedIn](https://linkedin.com/in/mariyam-pangarkar) · [Portfolio](https://mariyampangarkar19.github.io)
