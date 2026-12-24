@@ -1,0 +1,11 @@
+# Policy for the inbox triage agent (backoffice-agents).
+# Anything not listed is blocked. Edit, restart, and the version hash changes.
+agent: inbox-triage
+tools:
+  allow: [read_email, classify, draft_reply, log_to_sheet]
+  approve: [send_email]
+  block: ["*"]
+limits:
+  max_steps: 20
+pii:
+  mask: [EMAIL_ADDRESS, AE_PHONE, AE_EMIRATES_ID, AE_IBAN]

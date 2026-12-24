@@ -1,0 +1,10 @@
+# Policy for QueryPilot (stretch goal): read-only SQL runs, writes wait for a human.
+agent: querypilot
+tools:
+  allow: [list_tables, describe_table, run_select]
+  approve: [run_write]
+  block: ["*"]
+limits:
+  max_steps: 15
+pii:
+  mask: [EMAIL_ADDRESS, AE_PHONE, AE_EMIRATES_ID, AE_IBAN]
