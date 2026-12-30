@@ -52,14 +52,14 @@ export function ApprovalItem({ a, onDone, compact = false }: { a: Approval; onDo
       {pending ? (
         <div className="decide">
           {!compact && (
-            <input placeholder="Add a note for the audit trail (optional)" value={note}
+            <input placeholder="Add a note for the ledger (optional)" value={note}
                    onChange={(e) => setNote(e.target.value)} />
           )}
           <button className="btn btn-quiet" disabled={busy} onClick={() => decide(false)}>
             <Icon name="x" size={15} /> Reject
           </button>
           <button className="btn btn-approve" disabled={busy} onClick={() => decide(true)}>
-            <Icon name="check" size={15} /> Approve
+            <Icon name="check" size={15} /> Approve and release
           </button>
         </div>
       ) : (

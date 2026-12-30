@@ -42,10 +42,13 @@ export function Card({ title, hint, action, children, className = "" }: {
   );
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({ title, subtitle, action, kicker }: {
+  title: string; subtitle?: string; action?: ReactNode; kicker?: string;
+}) {
   return (
     <div className="page-head">
       <div>
+        {kicker && <div className="kicker">{kicker}</div>}
         <h1>{title}</h1>
         {subtitle && <p className="subtitle">{subtitle}</p>}
       </div>

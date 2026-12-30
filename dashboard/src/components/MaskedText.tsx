@@ -19,8 +19,8 @@ export function MaskedText({ text }: { text: string }) {
         typeof p === "string" ? (
           p
         ) : (
-          <span key={i} className="mask-chip" title={`Hidden by Warden. Token ${p.id}`}>
-            <Icon name="lock" size={12} />
+          <span key={i} className="redacted" title={`Redacted before the AI saw it. Token ${p.id}`}>
+            <Icon name="lock" size={11} />
             {entityLabel(p.entity)}
           </span>
         ),

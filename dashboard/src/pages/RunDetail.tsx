@@ -15,6 +15,7 @@ export function RunDetail() {
     <>
       <Link to="/activity" className="back"><Icon name="back" size={16} /> Activity</Link>
       <PageHeader
+        kicker={`Inspection log #${id.slice(0, 6).toUpperCase()}`}
         title={data ? `${agentName(data.agent)} run` : "Run"}
         subtitle={data ? `Started ${fmtTime(data.started_at)} · ${data.steps.length} steps, top to bottom in the order they happened.` : undefined}
         action={data && <StatusPill status={data.status} />}
@@ -39,15 +40,17 @@ function TimelineStep({ step }: { step: Step }) {
   const fields = stepFields(step);
   return (
     <li className={`tl tl-${step.decision}`}>
-      <span className="tl-dot"><Icon name={step.kind === "model" ? "model" : "tool"} size={15} /></span>
+      <span className="tl-dot">
+        <span className="tl-no">{String(step.index + 1).padStart(2, "0")}</span>
+      </span>
       <div className="tl-body">
         <div className="tl-head">
-          <h3>{stepTitle(step)}</h3>
+          <h3><Icon name={step.kind === "model" ? "model" : "tool"} size={15} className="muted" /> {stepTitle(step)}</h3>
           <DecisionBadge decision={step.decision} />
         </div>
         <p className="tl-why">{stepWhy(step)}</p>
         {step.pii_found.length > 0 && (
-          <p className="tl-mask"><Icon name="lock" size={13} /> Hid {piiSentence(step.pii_found)} before passing it on.</p>
+          <p className="tl-mask"><Icon name="lock" size={13} /> Redacted {piiSentence(step.pii_found)} before passing it on.</p>
         )}
         {fields.length > 0 && (
           <dl className="fields">

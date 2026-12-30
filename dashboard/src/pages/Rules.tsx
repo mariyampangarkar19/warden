@@ -9,6 +9,7 @@ export function Rules() {
   return (
     <>
       <PageHeader
+        kicker="Clearance rules"
         title="Rules"
         subtitle="What each agent may do. Anything not listed is refused. Edit the files in backend/policies and restart the backend to change them."
       />
@@ -16,15 +17,15 @@ export function Rules() {
       <div className="rules-grid">
         {data?.map((p) => (
           <Card key={p.agent} title={agentName(p.agent)} hint={`Version ${p.version}`}>
-            <Group icon="check" tone="allow" title="Can do on its own" items={p.allow} />
-            <Group icon="clock" tone="approve" title="Needs your OK first" items={p.approve} />
+            <Group icon="check" tone="allow" title="Cleared on its own" items={p.allow} />
+            <Group icon="clock" tone="approve" title="Held for your OK" items={p.approve} />
             <div className="rule-group">
-              <h3 className="tone-block"><Icon name="stop" size={15} /> Never</h3>
+              <h3 className="tone-block"><Icon name="stop" size={15} /> Always denied</h3>
               <p className="meta">Anything not listed above.</p>
             </div>
             <ul className="rule-facts">
               <li>Stops after <strong>{p.max_steps} steps</strong>, so a stuck agent can't loop forever.</li>
-              <li>Hides: {(p.mask.length ? p.mask : ["all known types"]).map((m) => entityLabel(m)).join(", ")}.</li>
+              <li>Redacts: {(p.mask.length ? p.mask : ["all known types"]).map((m) => entityLabel(m)).join(", ")}.</li>
             </ul>
             <details className="raw">
               <summary>Show the rule file</summary>

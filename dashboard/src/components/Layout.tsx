@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, isDemo, onDemoChange } from "../api/client";
+import { BRAND } from "../brand";
 import { Icon, type IconName } from "./Icon";
+import { VaultDial } from "./VaultDial";
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: "/", label: "Home", icon: "home" },
@@ -32,10 +34,10 @@ export function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark"><Icon name="shield" size={20} /></span>
+          <VaultDial />
           <div>
-            <div className="brand-name">Warden</div>
-            <div className="brand-sub">Keeps AI agents in check</div>
+            <div className="brand-name">{BRAND.name}</div>
+            <div className="brand-sub">AI agent inspection</div>
           </div>
         </div>
         <nav>
@@ -49,7 +51,7 @@ export function Layout() {
         </nav>
         <div className="sidebar-foot">
           <span className={`dot ${demo ? "dot-demo" : "dot-live"}`} />
-          {demo ? "Sample data" : "Live"}
+          <span className="mono-label">{demo ? "Sample data" : "Vault online"}</span>
         </div>
       </aside>
       <main className="main">

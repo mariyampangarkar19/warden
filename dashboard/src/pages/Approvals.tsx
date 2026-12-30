@@ -12,8 +12,9 @@ export function Approvals() {
   return (
     <>
       <PageHeader
+        kicker="Holding vault"
         title="Approvals"
-        subtitle="Risky actions wait here until you approve or reject them. Personal data stays hidden while you decide."
+        subtitle="Risky actions are held here until you release or reject them. Personal data stays redacted while you decide."
         action={
           <div className="seg" role="tablist">
             <button role="tab" aria-selected={tab === "pending"} className={tab === "pending" ? "on" : ""} onClick={() => setTab("pending")}>Waiting</button>

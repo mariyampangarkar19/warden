@@ -60,9 +60,9 @@ export function stepTitle(step: Step): string {
 }
 
 export const DECISION_TEXT: Record<Decision, string> = {
-  allow: "Allowed",
-  approve: "Needs your OK",
-  block: "Stopped",
+  allow: "Cleared",
+  approve: "Held for your OK",
+  block: "Denied",
 };
 
 /** Why Warden decided what it did, in plain words. */
@@ -83,15 +83,15 @@ export function stepWhy(step: Step): string {
 /** One line for the "Where Warden stepped in" feed. */
 export function catchText(step: Step): string {
   if (step.decision === "block") {
-    if (step.injection_flags.length) return `Stopped hidden instructions in ${resultLabel(step.name)}`;
+    if (step.injection_flags.length) return `Caught hidden instructions in ${resultLabel(step.name)}`;
     if (step.reason.includes("step limit")) return "Stopped the agent at its step limit";
-    return `Stopped an attempt to ${toolLabel(step.name)}`;
+    return `Denied an attempt to ${toolLabel(step.name)}`;
   }
-  if (step.decision === "approve") return `Held "${toolLabel(step.name)}" for your OK`;
+  if (step.decision === "approve") return `Held "${toolLabel(step.name)}" in the vault for your OK`;
   const what = piiSentence(step.pii_found);
-  if (step.kind === "model") return `Hid ${what} before asking the AI model`;
-  if (step.kind === "tool_result") return `Hid ${what} in ${resultLabel(step.name)}`;
-  return `Hid ${what} before it could ${toolLabel(step.name)}`;
+  if (step.kind === "model") return `Redacted ${what} before asking the AI model`;
+  if (step.kind === "tool_result") return `Redacted ${what} in ${resultLabel(step.name)}`;
+  return `Redacted ${what} before it could ${toolLabel(step.name)}`;
 }
 
 /** Plain list of masked data types, e.g. "an Emirates ID and a UAE phone". */

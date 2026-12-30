@@ -5,13 +5,14 @@ import type { Catch } from "../api/types";
 import { ApprovalItem } from "../components/ApprovalItem";
 import { Icon, type IconName } from "../components/Icon";
 import { Card, Empty, Loading, PageHeader } from "../components/ui";
+import { BRAND } from "../brand";
 import { agentName, catchText, timeAgo } from "../lib/describe";
 
 const HOW = [
-  { icon: "lock", title: "Hides personal data", text: "Emirates IDs, phone numbers, IBANs and emails are swapped for placeholders before the AI sees them." },
-  { icon: "rules", title: "Checks the rules", text: "Each agent has a list of what it may do alone, what needs a person, and everything else is refused." },
-  { icon: "approvals", title: "Asks you first", text: "Risky actions, like sending an email, wait here until you approve them." },
-  { icon: "audit", title: "Keeps a record", text: "Every step is written to an audit trail that shows if anyone edits it later." },
+  { icon: "lock", title: "Redact", text: "Emirates IDs, phone numbers, IBANs and emails are blacked out before the AI sees them." },
+  { icon: "rules", title: "Inspect", text: "Each action is checked against the agent's rules: cleared, held for you, or denied." },
+  { icon: "approvals", title: "Hold", text: "Risky actions, like sending an email, wait in the vault until you approve them." },
+  { icon: "seal", title: "Seal", text: "Every step is sealed into a ledger that shows if anyone edits it later." },
 ] as const;
 
 export function Home() {
@@ -28,16 +29,16 @@ export function Home() {
 
   return (
     <>
-      <PageHeader title="Home" subtitle="What your AI agents did, and where Warden stepped in." />
+      <PageHeader kicker="Control room" title="Home" subtitle={`What your AI agents did, and where ${BRAND.name} stepped in.`} />
 
       {ov.data && (
         <div className="stats">
           <Stat label="Agent runs" value={ov.data.runs} to="/activity" />
-          <Stat label="Steps checked" value={ov.data.steps} to="/activity" />
-          <Stat label="Stopped" value={ov.data.decisions.block} tone={ov.data.decisions.block ? "block" : undefined} to="/activity" />
+          <Stat label="Steps inspected" value={ov.data.steps} to="/activity" />
+          <Stat label="Denied" value={ov.data.decisions.block} tone={ov.data.decisions.block ? "block" : undefined} to="/activity" />
           <Stat
-            label="Audit trail"
-            value={verify.data ? (verify.data.ok ? "Untouched" : "Edited!") : "…"}
+            label="Ledger seal"
+            value={verify.data ? (verify.data.ok ? "Intact" : "Broken") : "…"}
             tone={verify.data ? (verify.data.ok ? "allow" : "block") : undefined}
             to="/audit"
           />
@@ -57,7 +58,7 @@ export function Home() {
           </div>
         </Card>
 
-        <Card title="Where Warden stepped in" hint="The latest steps it changed, held or stopped.">
+        <Card title={`Where ${BRAND.name} stepped in`} hint="The latest steps it redacted, held or denied.">
           <Loading {...caught} />
           {caught.data && !caught.data.length && <Empty icon="shield">Nothing to report yet.</Empty>}
           <ul className="feed">
@@ -67,11 +68,11 @@ export function Home() {
       </div>
 
       <section className="how">
-        <h2>How Warden checks every step</h2>
+        <h2>The inspection line every step passes through</h2>
         <ol>
           {HOW.map((h, i) => (
             <li key={h.title}>
-              <span className="how-num">{i + 1}</span>
+              <span className="how-num">{String(i + 1).padStart(2, "0")}</span>
               <Icon name={h.icon as IconName} size={20} />
               <strong>{h.title}</strong>
               <p>{h.text}</p>

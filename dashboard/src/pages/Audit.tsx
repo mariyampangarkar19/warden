@@ -22,8 +22,9 @@ export function Audit() {
   return (
     <>
       <PageHeader
+        kicker="Sealed ledger"
         title="Audit trail"
-        subtitle="A permanent record of every step. Each entry carries a fingerprint of the one before it, so an edit anywhere shows up."
+        subtitle="A permanent record of every step. Each entry is sealed with a fingerprint of the one before it, so an edit anywhere breaks the seal."
         action={
           <button className="btn btn-ghost" onClick={exportJson} disabled={!log.data}>
             <Icon name="download" size={15} /> Export
@@ -33,16 +34,16 @@ export function Audit() {
 
       {verify.data && (
         <div className={`verify ${verify.data.ok ? "verify-ok" : "verify-bad"}`}>
-          <Icon name={verify.data.ok ? "check" : "stop"} size={20} />
+          <Icon name={verify.data.ok ? "seal" : "stop"} size={26} />
           <div>
-            <strong>{verify.data.ok ? "Nothing has been changed" : `Entry #${verify.data.broken_at} was changed after it was written`}</strong>
+            <strong>{verify.data.ok ? "Seal intact. Nothing has been changed." : `Seal broken at entry #${verify.data.broken_at}. It was changed after it was written.`}</strong>
             <span>
               {verify.data.ok
                 ? `All ${verify.data.checked} entries checked just now. Every fingerprint matches.`
                 : "Everything from that entry on can't be trusted."}
             </span>
           </div>
-          <button className="btn btn-ghost" onClick={verify.reload}>Check again</button>
+          <button className="btn btn-ghost" onClick={verify.reload}><Icon name="scan" size={15} /> Re-inspect</button>
         </div>
       )}
 
