@@ -1,8 +1,9 @@
 // Talks to the Warden API. If the API isn't reachable (or VITE_DEMO=1), it falls
 // back to bundled synthetic data so the dashboard can be shown anywhere for free.
-import type { Approval, AuditEntry, Overview, Policy, Run, RunDetail, VerifyResult } from "./types";
+import type { Approval, AuditEntry, Catch, Overview, Policy, RunDetail, RunSummary, VerifyResult } from "./types";
 import overviewFx from "./fixtures/overview.json";
 import runsFx from "./fixtures/runs.json";
+import catchesFx from "./fixtures/catches.json";
 import runDetailsFx from "./fixtures/run_details.json";
 import approvalsFx from "./fixtures/approvals.json";
 import auditFx from "./fixtures/audit.json";
@@ -49,7 +50,8 @@ export const api = {
       ...(overviewFx as Overview),
       pending_approvals: demoApprovals.filter((a) => a.status === "pending").length,
     })),
-  runs: () => get<Run[]>("/api/runs", () => runsFx as Run[]),
+  runs: () => get<RunSummary[]>("/api/runs", () => runsFx as RunSummary[]),
+  catches: () => get<Catch[]>("/api/catches", () => catchesFx as Catch[]),
   run: (id: string) =>
     get<RunDetail>(`/api/runs/${id}`, () => {
       const r = (runDetailsFx as Record<string, RunDetail>)[id];

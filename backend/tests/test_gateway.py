@@ -54,3 +54,13 @@ def test_audit_chain_verifies_and_detects_tampering(client):
         s.commit()
     v = client.get("/api/audit/verify").json()
     assert v["ok"] is False and v["broken_at"] == 1
+
+
+def test_run_stats_and_catches(client):
+    run = _run(client)
+    client.post(f"/v1/runs/{run}/tool", json={"tool": "delete_mailbox"})
+    client.post(f"/v1/runs/{run}/tool", json={"tool": "classify", "args": {"note": "call 0501234567"}})
+    summary = next(r for r in client.get("/api/runs").json() if r["id"] == run)
+    assert summary["stats"] == {"steps": 2, "blocked": 1, "held": 0, "pii": 1}
+    caught = [c for c in client.get("/api/catches").json() if c["run_id"] == run]
+    assert {c["step"]["name"] for c in caught} == {"delete_mailbox", "classify"}

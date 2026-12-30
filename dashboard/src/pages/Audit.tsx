@@ -1,6 +1,11 @@
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useApi } from "../api/useApi";
-import { Card, Loading, PageHeader, short, fmtTime } from "../components/ui";
+import type { AuditEntry } from "../api/types";
+import { Icon } from "../components/Icon";
+import { Card, Loading, PageHeader, fmtTime, short } from "../components/ui";
+import { DECISION_TEXT, agentName, resultLabel, toolLabel } from "../lib/describe";
+import type { Decision } from "../api/types";
 
 export function Audit() {
   const log = useApi(api.audit);
@@ -17,53 +22,58 @@ export function Audit() {
   return (
     <>
       <PageHeader
-        title="Audit log"
-        subtitle="Append-only. Each entry stores a SHA-256 hash of itself plus the entry before, so any edit to history is detectable."
+        title="Audit trail"
+        subtitle="A permanent record of every step. Each entry carries a fingerprint of the one before it, so an edit anywhere shows up."
         action={
-          <div className="row-gap">
-            <button className="btn btn-ghost" onClick={verify.reload}>Verify chain</button>
-            <button className="btn" onClick={exportJson} disabled={!log.data}>Export JSON</button>
-          </div>
+          <button className="btn btn-ghost" onClick={exportJson} disabled={!log.data}>
+            <Icon name="download" size={15} /> Export
+          </button>
         }
       />
+
       {verify.data && (
-        <div className={`notice ${verify.data.ok ? "notice-ok" : "notice-error"}`}>
-          {verify.data.ok
-            ? `Chain intact: ${verify.data.checked} entries checked, every hash matches.`
-            : `Chain broken at entry #${verify.data.broken_at}. History was changed after it was written.`}
+        <div className={`verify ${verify.data.ok ? "verify-ok" : "verify-bad"}`}>
+          <Icon name={verify.data.ok ? "check" : "stop"} size={20} />
+          <div>
+            <strong>{verify.data.ok ? "Nothing has been changed" : `Entry #${verify.data.broken_at} was changed after it was written`}</strong>
+            <span>
+              {verify.data.ok
+                ? `All ${verify.data.checked} entries checked just now. Every fingerprint matches.`
+                : "Everything from that entry on can't be trusted."}
+            </span>
+          </div>
+          <button className="btn btn-ghost" onClick={verify.reload}>Check again</button>
         </div>
       )}
+
       <Card>
         <Loading {...log} />
-        {log.data && (
-          <table className="table">
-            <thead>
-              <tr><th>#</th><th>Event</th><th>Run</th><th>Detail</th><th>Hash</th><th>Prev</th><th>Time</th></tr>
-            </thead>
-            <tbody>
-              {log.data.map((e) => (
-                <tr key={e.seq}>
-                  <td className="mono">{e.seq}</td>
-                  <td><span className="tag">{e.event}</span></td>
-                  <td className="mono small">{e.run_id ?? "—"}</td>
-                  <td className="small">{describe(e.payload)}</td>
-                  <td className="mono small hash" title={e.hash}>{short(e.hash)}</td>
-                  <td className="mono small hash muted" title={e.prev_hash}>{short(e.prev_hash)}</td>
-                  <td className="muted small">{fmtTime(e.ts)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <ol className="ledger">
+          {log.data?.map((e) => (
+            <li key={e.seq}>
+              <span className="ledger-seq">#{e.seq}</span>
+              <span className="ledger-what">{describe(e)}</span>
+              {e.run_id ? <Link to={`/activity/${e.run_id}`} className="link meta">view run</Link> : <span />}
+              <span className="meta">{fmtTime(e.ts)}</span>
+              <span className="ledger-hash" title={`Fingerprint ${e.hash}\nPrevious ${e.prev_hash}`}>
+                <Icon name="audit" size={12} /> {short(e.hash)}
+              </span>
+            </li>
+          ))}
+        </ol>
       </Card>
     </>
   );
 }
 
-function describe(p: Record<string, unknown>): string {
-  if (p.kind) return `${p.kind} ${p.name} → ${p.decision}`;
-  if (p.approval) return `${p.status} by ${p.approver}`;
-  if (p.agent) return `${p.agent} started`;
-  if (p.status) return `ended: ${p.status}`;
-  return JSON.stringify(p);
+function describe(e: AuditEntry): string {
+  const p = e.payload as Record<string, string>;
+  if (e.event === "run_start") return `${agentName(p.agent)} started a run`;
+  if (e.event === "run_end") return p.status === "done" ? "Run finished" : "Run stopped early";
+  if (e.event === "approval") return `${p.approver} ${p.status} an action`;
+  if (e.event === "step") {
+    const what = p.kind === "model" ? "Asked the AI model" : p.kind === "tool_result" ? `Checked ${resultLabel(p.name)}` : `Wanted to ${toolLabel(p.name)}`;
+    return `${what} → ${DECISION_TEXT[p.decision as Decision] ?? p.decision}`;
+  }
+  return e.event;
 }

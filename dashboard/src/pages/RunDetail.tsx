@@ -1,11 +1,11 @@
-import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useApi } from "../api/useApi";
 import type { Step } from "../api/types";
-import { Card, DecisionBadge, Json, Loading, PageHeader, PiiTags, StatusPill, fmtTime } from "../components/ui";
-
-const KIND_LABEL: Record<string, string> = { model: "Model call", tool: "Tool call", tool_result: "Tool output" };
+import { Icon } from "../components/Icon";
+import { MaskedText } from "../components/MaskedText";
+import { Card, DecisionBadge, Loading, PageHeader, RawJson, StatusPill, fmtTime } from "../components/ui";
+import { agentName, piiSentence, stepFields, stepTitle, stepWhy } from "../lib/describe";
 
 export function RunDetail() {
   const { id = "" } = useParams();
@@ -13,53 +13,54 @@ export function RunDetail() {
 
   return (
     <>
+      <Link to="/activity" className="back"><Icon name="back" size={16} /> Activity</Link>
       <PageHeader
-        title={`Run ${id}`}
-        subtitle={data ? `${data.agent} · policy ${data.policy_version} · model ${data.model}` : undefined}
-        action={<Link to="/runs" className="btn btn-ghost">← Runs</Link>}
+        title={data ? `${agentName(data.agent)} run` : "Run"}
+        subtitle={data ? `Started ${fmtTime(data.started_at)} · ${data.steps.length} steps, top to bottom in the order they happened.` : undefined}
+        action={data && <StatusPill status={data.status} />}
       />
       <Loading error={error} loading={loading} />
       {data && (
-        <Card title="Step trace" action={<StatusPill status={data.status} />}>
-          <ol className="trace">
-            {data.steps.map((s) => <TraceStep key={s.id} step={s} />)}
+        <Card>
+          <ol className="timeline">
+            {data.steps.map((s) => <TimelineStep key={s.id} step={s} />)}
           </ol>
-          {/* TODO(stage 3): "Replay under…" button + side-by-side diff of two runs */}
+          <p className="meta run-foot">
+            Run {data.id} · rules version {data.policy_version} · model {data.model}
+          </p>
+          {/* TODO(stage 3): "Replay under…" button + side-by-side comparison of two runs */}
         </Card>
       )}
     </>
   );
 }
 
-function TraceStep({ step }: { step: Step }) {
-  const [open, setOpen] = useState(step.decision !== "allow");
+function TimelineStep({ step }: { step: Step }) {
+  const fields = stepFields(step);
   return (
-    <li className={`trace-step trace-${step.decision}`}>
-      <button className="trace-head" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="trace-index">{step.index + 1}</span>
-        <span className="trace-kind">{KIND_LABEL[step.kind] ?? step.kind}</span>
-        <span className="mono trace-name">{step.name}</span>
-        <DecisionBadge decision={step.decision} />
-        <span className="muted small trace-time">{fmtTime(step.created_at)}</span>
-      </button>
-      {open && (
-        <div className="trace-body">
-          <dl>
-            <dt>Reason</dt><dd>{step.reason}</dd>
-            <dt>Personal data masked</dt><dd><PiiTags items={step.pii_found} /></dd>
-            {step.injection_flags.length > 0 && (
-              <>
-                <dt>Injection signals</dt>
-                <dd className="tags">{step.injection_flags.map((f) => <span key={f} className="tag tag-inj">{f}</span>)}</dd>
-              </>
-            )}
-          </dl>
-          <div className="io">
-            <div><div className="io-label">Input (as the model or tool saw it)</div><Json value={step.input_masked} /></div>
-            {step.output && <div><div className="io-label">Output</div><Json value={step.output} /></div>}
-          </div>
+    <li className={`tl tl-${step.decision}`}>
+      <span className="tl-dot"><Icon name={step.kind === "model" ? "model" : "tool"} size={15} /></span>
+      <div className="tl-body">
+        <div className="tl-head">
+          <h3>{stepTitle(step)}</h3>
+          <DecisionBadge decision={step.decision} />
         </div>
-      )}
+        <p className="tl-why">{stepWhy(step)}</p>
+        {step.pii_found.length > 0 && (
+          <p className="tl-mask"><Icon name="lock" size={13} /> Hid {piiSentence(step.pii_found)} before passing it on.</p>
+        )}
+        {fields.length > 0 && (
+          <dl className="fields">
+            {fields.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd><MaskedText text={v} /></dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <RawJson value={{ input: step.input_masked, output: step.output, reason: step.reason }} />
+      </div>
     </li>
   );
 }

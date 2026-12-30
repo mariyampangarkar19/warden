@@ -78,7 +78,7 @@ POST /v1/runs/{id}/tool-result      {"tool": "...", "content": "..."}   -> scree
 POST /v1/runs/{id}/end
 ```
 
-The dashboard reads `/api/*`: overview, runs, approvals (approve or reject), audit log and chain verify, policies.
+The dashboard reads `/api/*`: overview, runs with counts, catches (steps where Warden stepped in), approvals (approve or reject), audit log and chain verify, policies.
 
 ## Project structure
 
@@ -99,7 +99,8 @@ backend/
 dashboard/
   src/
     api/               typed client, demo fixtures
-    pages/             Overview, Runs, RunDetail, Approvals, Audit, Policies
+    pages/             Home, Activity, RunDetail, Approvals, Audit, Rules
+    lib/describe.ts    turns raw steps into plain sentences (add new tools here)
     components/        layout and shared UI
     styles.css         design tokens and styles
 docs/                  ARCHITECTURE, CONTROLS, DECISIONS, ROADMAP

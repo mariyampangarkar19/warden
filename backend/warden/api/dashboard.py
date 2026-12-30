@@ -14,8 +14,12 @@ from warden.schemas import (
     ApprovalDecisionIn,
     ApprovalOut,
     AuditEntryOut,
+    CatchOut,
     RunDetail,
     RunOut,
+    RunStats,
+    RunSummary,
+    StepOut,
     VerifyOut,
 )
 
@@ -37,9 +41,32 @@ def overview(session: Session = Depends(get_session)):
     }
 
 
-@router.get("/runs", response_model=list[RunOut])
+def _stats(run: Run) -> RunStats:
+    return RunStats(
+        steps=len(run.steps),
+        blocked=sum(s.decision == "block" for s in run.steps),
+        held=sum(s.decision == "approve" for s in run.steps),
+        pii=sum(len(s.pii_found) for s in run.steps),
+    )
+
+
+@router.get("/runs", response_model=list[RunSummary])
 def list_runs(limit: int = 50, session: Session = Depends(get_session)):
-    return session.scalars(select(Run).order_by(Run.started_at.desc()).limit(limit)).all()
+    runs = session.scalars(select(Run).order_by(Run.started_at.desc()).limit(limit)).all()
+    return [RunSummary(**RunOut.model_validate(r).model_dump(), stats=_stats(r)) for r in runs]
+
+
+@router.get("/catches", response_model=list[CatchOut])
+def catches(limit: int = 20, session: Session = Depends(get_session)):
+    """Recent steps where Warden stepped in: blocked, held for approval, or masked personal data."""
+    steps = session.scalars(select(Step).order_by(Step.created_at.desc()).limit(500)).all()
+    out = []
+    for s in steps:
+        if s.decision != "allow" or s.pii_found:
+            out.append(CatchOut(run_id=s.run_id, agent=s.run.agent, step=StepOut.model_validate(s)))
+        if len(out) >= limit:
+            break
+    return out
 
 
 @router.get("/runs/{run_id}", response_model=RunDetail)

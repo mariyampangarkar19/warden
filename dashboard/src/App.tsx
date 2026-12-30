@@ -1,11 +1,11 @@
-import { HashRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { Activity } from "./pages/Activity";
 import { Approvals } from "./pages/Approvals";
 import { Audit } from "./pages/Audit";
-import { Overview } from "./pages/Overview";
-import { Policies } from "./pages/Policies";
+import { Home } from "./pages/Home";
+import { Rules } from "./pages/Rules";
 import { RunDetail } from "./pages/RunDetail";
-import { Runs } from "./pages/Runs";
 
 // HashRouter so the static build works on GitHub Pages without server rewrites.
 export function App() {
@@ -13,12 +13,13 @@ export function App() {
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Overview />} />
-          <Route path="runs" element={<Runs />} />
-          <Route path="runs/:id" element={<RunDetail />} />
+          <Route index element={<Home />} />
+          <Route path="activity" element={<Activity />} />
+          <Route path="activity/:id" element={<RunDetail />} />
           <Route path="approvals" element={<Approvals />} />
           <Route path="audit" element={<Audit />} />
-          <Route path="policies" element={<Policies />} />
+          <Route path="rules" element={<Rules />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </HashRouter>

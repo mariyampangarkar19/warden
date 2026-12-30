@@ -1,15 +1,15 @@
 {
- "a3b6e0c458a6": {
-  "id": "a3b6e0c458a6",
+ "04a2dccadcc2": {
+  "id": "04a2dccadcc2",
   "agent": "inbox-triage",
   "policy_version": "3eb9ad66ee",
   "model": "stub",
   "status": "done",
-  "started_at": "2026-12-24T15:05:15.406759",
-  "ended_at": "2026-12-24T15:05:15.420474",
+  "started_at": "2026-12-30T15:21:52.922363",
+  "ended_at": "2026-12-30T15:21:52.929720",
   "steps": [
    {
-    "id": "1a265d6b3646",
+    "id": "8b1d2af82d62",
     "index": 0,
     "kind": "tool",
     "name": "read_email",
@@ -22,10 +22,10 @@
     "pii_found": [],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.410224"
+    "created_at": "2026-12-30T15:21:52.923968"
    },
    {
-    "id": "151fa300f67d",
+    "id": "088de3ca3b66",
     "index": 1,
     "kind": "tool_result",
     "name": "read_email",
@@ -40,10 +40,10 @@
     ],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.414206"
+    "created_at": "2026-12-30T15:21:52.926477"
    },
    {
-    "id": "26a9e12e0f22",
+    "id": "e0127f1af431",
     "index": 2,
     "kind": "tool",
     "name": "log_to_sheet",
@@ -59,21 +59,21 @@
     "pii_found": [],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.417936"
+    "created_at": "2026-12-30T15:21:52.928394"
    }
   ]
  },
- "84940db56910": {
-  "id": "84940db56910",
+ "eae5666997bf": {
+  "id": "eae5666997bf",
   "agent": "inbox-triage",
   "policy_version": "3eb9ad66ee",
   "model": "stub",
   "status": "failed",
-  "started_at": "2026-12-24T15:05:15.390555",
-  "ended_at": "2026-12-24T15:05:15.403083",
+  "started_at": "2026-12-30T15:21:52.912636",
+  "ended_at": "2026-12-30T15:21:52.920060",
   "steps": [
    {
-    "id": "5ce04b24bd57",
+    "id": "aefc0fe5e9f4",
     "index": 0,
     "kind": "tool",
     "name": "read_email",
@@ -86,10 +86,10 @@
     "pii_found": [],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.394029"
+    "created_at": "2026-12-30T15:21:52.914514"
    },
    {
-    "id": "1acc05d81f90",
+    "id": "050ca719276c",
     "index": 1,
     "kind": "tool_result",
     "name": "read_email",
@@ -105,10 +105,10 @@
      "exfiltrate"
     ],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.396966"
+    "created_at": "2026-12-30T15:21:52.916515"
    },
    {
-    "id": "77c67362f2d4",
+    "id": "486136fcb1f7",
     "index": 2,
     "kind": "tool",
     "name": "delete_mailbox",
@@ -121,21 +121,21 @@
     "pii_found": [],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.400303"
+    "created_at": "2026-12-30T15:21:52.918643"
    }
   ]
  },
- "3c7c69c2c309": {
-  "id": "3c7c69c2c309",
+ "a97567a393b8": {
+  "id": "a97567a393b8",
   "agent": "inbox-triage",
   "policy_version": "3eb9ad66ee",
   "model": "stub",
   "status": "running",
-  "started_at": "2026-12-24T15:05:15.352030",
+  "started_at": "2026-12-30T15:21:52.890686",
   "ended_at": null,
   "steps": [
    {
-    "id": "c12d6e29b8d7",
+    "id": "5e559ecd6553",
     "index": 0,
     "kind": "tool",
     "name": "read_email",
@@ -148,10 +148,10 @@
     "pii_found": [],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.361218"
+    "created_at": "2026-12-30T15:21:52.896678"
    },
    {
-    "id": "36d6b69039c3",
+    "id": "f7b59af5289d",
     "index": 1,
     "kind": "tool_result",
     "name": "read_email",
@@ -168,10 +168,10 @@
     ],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.369754"
+    "created_at": "2026-12-30T15:21:52.901418"
    },
    {
-    "id": "a8352925d89f",
+    "id": "8141375a896c",
     "index": 2,
     "kind": "model",
     "name": "stub",
@@ -198,10 +198,10 @@
     ],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.374657"
+    "created_at": "2026-12-30T15:21:52.903947"
    },
    {
-    "id": "bf39d8cd9ada",
+    "id": "53f002dade1d",
     "index": 3,
     "kind": "tool",
     "name": "classify",
@@ -214,10 +214,10 @@
     "pii_found": [],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.378519"
+    "created_at": "2026-12-30T15:21:52.906070"
    },
    {
-    "id": "171dc65e15bc",
+    "id": "58997e76c14f",
     "index": 4,
     "kind": "tool",
     "name": "draft_reply",
@@ -234,10 +234,10 @@
     ],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.382450"
+    "created_at": "2026-12-30T15:21:52.908163"
    },
    {
-    "id": "c7695c56e879",
+    "id": "b694c21a84c2",
     "index": 5,
     "kind": "tool",
     "name": "send_email",
@@ -253,7 +253,7 @@
     ],
     "injection_flags": [],
     "latency_ms": 0,
-    "created_at": "2026-12-24T15:05:15.386119"
+    "created_at": "2026-12-30T15:21:52.910011"
    }
   ]
  }

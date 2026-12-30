@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { isDemo, onDemoChange } from "../api/client";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { api, isDemo, onDemoChange } from "../api/client";
+import { Icon, type IconName } from "./Icon";
 
-const NAV = [
-  { to: "/", label: "Overview", icon: "◎" },
-  { to: "/runs", label: "Runs", icon: "↯" },
-  { to: "/approvals", label: "Approvals", icon: "✓" },
-  { to: "/audit", label: "Audit log", icon: "⛓" },
-  { to: "/policies", label: "Policies", icon: "§" },
+const NAV: { to: string; label: string; icon: IconName }[] = [
+  { to: "/", label: "Home", icon: "home" },
+  { to: "/activity", label: "Activity", icon: "activity" },
+  { to: "/approvals", label: "Approvals", icon: "approvals" },
+  { to: "/audit", label: "Audit trail", icon: "audit" },
+  { to: "/rules", label: "Rules", icon: "rules" },
 ];
 
 export function Layout() {
   const [demo, setDemo] = useState(isDemo());
+  const [pending, setPending] = useState(0);
+  const { pathname } = useLocation();
+
   useEffect(() => {
     const off = onDemoChange(setDemo);
     return () => {
@@ -19,40 +23,42 @@ export function Layout() {
     };
   }, []);
 
+  // Refresh the "waiting" count whenever the page changes.
+  useEffect(() => {
+    api.overview().then((o) => setPending(o.pending_approvals)).catch(() => {});
+  }, [pathname]);
+
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden>
-            <path d="M16 2 4 7v8c0 7.2 5 13.3 12 15 7-1.7 12-7.8 12-15V7z" fill="currentColor" opacity=".14" />
-            <path d="M16 2 4 7v8c0 7.2 5 13.3 12 15 7-1.7 12-7.8 12-15V7z" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="m11 16 3.5 3.5L21.5 12" stroke="var(--brass)" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <span className="brand-mark"><Icon name="shield" size={20} /></span>
           <div>
             <div className="brand-name">Warden</div>
-            <div className="brand-sub">AI governance layer</div>
+            <div className="brand-sub">Keeps AI agents in check</div>
           </div>
         </div>
         <nav>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              <span className="nav-icon">{n.icon}</span>
-              {n.label}
+              <Icon name={n.icon} />
+              <span>{n.label}</span>
+              {n.to === "/approvals" && pending > 0 && <span className="nav-count">{pending}</span>}
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-foot">
           <span className={`dot ${demo ? "dot-demo" : "dot-live"}`} />
-          {demo ? "Demo data (API offline)" : "Connected to API"}
+          {demo ? "Sample data" : "Live"}
         </div>
       </aside>
       <main className="main">
         {demo && (
           <div className="demo-banner">
-            Showing synthetic demo data. Start the API (<code>uv run uvicorn warden.main:app</code>) to see live runs.
+            You're looking at sample data. Start the backend to see your own agents.
           </div>
         )}
-        <Outlet />
+        <Outlet context={{ refreshPending: () => api.overview().then((o) => setPending(o.pending_approvals)) }} />
       </main>
     </div>
   );

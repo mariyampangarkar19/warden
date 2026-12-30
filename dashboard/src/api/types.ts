@@ -19,6 +19,23 @@ export interface Run {
   ended_at: string | null;
 }
 
+export interface RunStats {
+  steps: number;
+  blocked: number;
+  held: number;
+  pii: number;
+}
+
+export interface RunSummary extends Run {
+  stats: RunStats;
+}
+
+export interface Catch {
+  run_id: string;
+  agent: string;
+  step: Step;
+}
+
 export interface Step {
   id: string;
   index: number;

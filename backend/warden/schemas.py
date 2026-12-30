@@ -70,6 +70,25 @@ class RunOut(BaseModel):
     ended_at: datetime | None
 
 
+class RunStats(BaseModel):
+    steps: int = 0
+    blocked: int = 0
+    held: int = 0
+    pii: int = 0
+
+
+class RunSummary(RunOut):
+    stats: RunStats
+
+
+class CatchOut(BaseModel):
+    """A step worth a person's attention: blocked, held, or one where personal data was masked."""
+
+    run_id: str
+    agent: str
+    step: StepOut
+
+
 class RunDetail(RunOut):
     steps: list[StepOut]
 

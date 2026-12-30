@@ -9,9 +9,9 @@
 - [x] Approval queue with approve / reject and a note
 - [x] Hash-chained audit log with verify (tamper test included)
 - [x] Every step recorded with masked input and output (the data replay needs)
-- [x] Dashboard: overview, runs, step trace, approvals, audit log with verify and export, policies
+- [x] Dashboard in plain language: home (what needs you, where Warden stepped in), activity, run timeline, approvals, audit trail with verify and export, rules
 - [x] Demo mode: dashboard runs on bundled synthetic data when the API is offline
-- [x] CI: ruff, pytest (23 tests), dashboard build; GitHub Pages deploy for the demo
+- [x] CI: ruff, pytest (24 tests), dashboard build; GitHub Pages deploy for the demo
 
 ## Stage 2: real guardrails
 
