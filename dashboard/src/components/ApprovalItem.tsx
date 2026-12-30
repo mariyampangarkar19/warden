@@ -59,7 +59,7 @@ export function ApprovalItem({ a, onDone, compact = false }: { a: Approval; onDo
             <Icon name="x" size={15} /> Reject
           </button>
           <button className="btn btn-approve" disabled={busy} onClick={() => decide(true)}>
-            <Icon name="check" size={15} /> Approve and release
+            <Icon name="check" size={15} /> Release
           </button>
         </div>
       ) : (

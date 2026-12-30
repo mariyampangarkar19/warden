@@ -9,7 +9,7 @@ export function Activity() {
   const { data, error, loading } = useApi(api.runs);
   return (
     <>
-      <PageHeader kicker="Inspection logs" title="Activity" subtitle="Every time an agent ran. Open one to see each step and the decision on it." />
+      <PageHeader kicker="Gate B · Inspection logs" title="Activity" subtitle="Every time an agent ran. Open one to see each step and the decision on it." />
       <Card>
         <Loading error={error} loading={loading} />
         {data && !data.length && <Empty icon="activity">No agent has run yet.</Empty>}

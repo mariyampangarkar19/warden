@@ -12,7 +12,7 @@ export function Approvals() {
   return (
     <>
       <PageHeader
-        kicker="Holding vault"
+        kicker="Gate C · Holding"
         title="Approvals"
         subtitle="Risky actions are held here until you release or reject them. Personal data stays redacted while you decide."
         action={

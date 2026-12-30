@@ -3,15 +3,15 @@ import type { Decision } from "../api/types";
 import { DECISION_TEXT } from "../lib/describe";
 import { Icon, type IconName } from "./Icon";
 
-const DECISION_ICON: Record<Decision, IconName> = { allow: "check", approve: "clock", block: "stop" };
+// Lane signs: one short word on a solid colour.
+export const SIGN: Record<Decision | "redact", string> = { allow: "Clear", approve: "Hold", block: "Deny", redact: "Redact" };
 
-export function DecisionBadge({ decision, label }: { decision: Decision; label?: string }) {
-  return (
-    <span className={`badge badge-${decision}`}>
-      <Icon name={DECISION_ICON[decision]} size={13} />
-      {label ?? DECISION_TEXT[decision]}
-    </span>
-  );
+export function LaneSign({ kind }: { kind: Decision | "redact" }) {
+  return <span className={`sign sign-${kind}`}>{SIGN[kind]}</span>;
+}
+
+export function DecisionBadge({ decision }: { decision: Decision }) {
+  return <span title={DECISION_TEXT[decision]}><LaneSign kind={decision} /></span>;
 }
 
 const STATUS_TEXT: Record<string, string> = {

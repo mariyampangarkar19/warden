@@ -22,7 +22,7 @@ export function Audit() {
   return (
     <>
       <PageHeader
-        kicker="Sealed ledger"
+        kicker="Gate D · Sealed ledger"
         title="Audit trail"
         subtitle="A permanent record of every step. Each entry is sealed with a fingerprint of the one before it, so an edit anywhere breaks the seal."
         action={

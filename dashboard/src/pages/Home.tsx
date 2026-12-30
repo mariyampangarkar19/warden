@@ -4,7 +4,7 @@ import { useApi } from "../api/useApi";
 import type { Catch } from "../api/types";
 import { ApprovalItem } from "../components/ApprovalItem";
 import { Icon, type IconName } from "../components/Icon";
-import { Card, Empty, Loading, PageHeader } from "../components/ui";
+import { Card, Empty, LaneSign, Loading, PageHeader } from "../components/ui";
 import { BRAND } from "../brand";
 import { agentName, catchText, timeAgo } from "../lib/describe";
 
@@ -29,7 +29,7 @@ export function Home() {
 
   return (
     <>
-      <PageHeader kicker="Control room" title="Home" subtitle={`What your AI agents did, and where ${BRAND.name} stepped in.`} />
+      <PageHeader kicker="Gate A · Control room" title="Home" subtitle={`What your AI agents did, and where ${BRAND.name} stepped in.`} />
 
       {ov.data && (
         <div className="stats">
@@ -68,11 +68,11 @@ export function Home() {
       </div>
 
       <section className="how">
-        <h2>The inspection line every step passes through</h2>
+        <h2>Every step passes four checks</h2>
         <ol>
           {HOW.map((h, i) => (
             <li key={h.title}>
-              <span className="how-num">{String(i + 1).padStart(2, "0")}</span>
+              <span className="how-num">{i + 1}</span>
               <Icon name={h.icon as IconName} size={20} />
               <strong>{h.title}</strong>
               <p>{h.text}</p>
@@ -86,12 +86,11 @@ export function Home() {
 
 function CatchRow({ c }: { c: Catch }) {
   const s = c.step;
-  const [icon, tone]: [IconName, string] =
-    s.decision === "block" ? ["stop", "block"] : s.decision === "approve" ? ["clock", "approve"] : ["lock", "mask"];
+  const kind = s.decision === "allow" ? "redact" : s.decision;
   return (
     <li>
       <Link to={`/activity/${c.run_id}`} className="feed-row">
-        <span className={`feed-icon tone-bg-${tone}`}><Icon name={icon} size={16} /></span>
+        <LaneSign kind={kind} />
         <span className="feed-text">
           {catchText(s)}
           <span className="meta">{agentName(c.agent)} · {timeAgo(s.created_at)}</span>

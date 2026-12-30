@@ -9,7 +9,7 @@ export function Rules() {
   return (
     <>
       <PageHeader
-        kicker="Clearance rules"
+        kicker="Gate E · Clearance rules"
         title="Rules"
         subtitle="What each agent may do. Anything not listed is refused. Edit the files in backend/policies and restart the backend to change them."
       />
