@@ -34,9 +34,10 @@ export function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden className="brand-mark">
-            <rect width="40" height="40" rx="6" fill="var(--signal)" />
-            <path d="M8 12l5 16 7-11 7 11 5-16" stroke="#111" strokeWidth="3.4" fill="none" />
+          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden className="brand-mark">
+            <path d="M20 3 L34 8.5 V19 C34 27.5 28 33.5 20 37 C12 33.5 6 27.5 6 19 V8.5 Z" fill="var(--signal)" stroke="var(--signal)" strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="20" cy="17" r="4" fill="#161616" />
+            <path d="M18.2 19.5 h3.6 l1 7 h-5.6 z" fill="#161616" strokeLinejoin="round" />
           </svg>
           <div>
             <div className="brand-name">{BRAND.name}</div>
@@ -54,7 +55,7 @@ export function Layout() {
         </nav>
         <div className="sidebar-foot">
           <span className={`dot ${demo ? "dot-demo" : "dot-live"}`} />
-          <span className="mono-label">{demo ? "Sample data" : "Lanes open"}</span>
+          <span className="mono-label">{demo ? "Sample data" : "Connected"}</span>
         </div>
       </aside>
       <main className="main">

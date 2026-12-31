@@ -29,7 +29,8 @@
   --block: #b3261e;
 
   --radius: 8px;
-  --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Audiowide", "Montserrat", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
 }
 
@@ -37,8 +38,8 @@
 html, body, #root { height: 100%; }
 body { margin: 0; font-family: var(--font); font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { margin: 0; }
-h1 { font-size: 28px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.01em; line-height: 1.2; }
-h2 { font-size: 15px; font-weight: 700; font-stretch: 108%; }
+h1 { font-family: var(--display); font-size: 29px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.15; }
+h2 { font-family: var(--display); font-size: 15.5px; font-weight: 400; letter-spacing: 0.02em; }
 h3 { font-size: 14px; font-weight: 600; }
 code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 button { font: inherit; cursor: pointer; }
@@ -50,19 +51,20 @@ button { font: inherit; cursor: pointer; }
 .link:hover { background: rgba(255, 208, 0, 0.25); }
 .stack { display: grid; gap: 16px; }
 .case-no { font-family: var(--mono); color: var(--ink-2); font-size: 12px; }
-.mono-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.mono-label { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Shell */
 .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100%; }
 .sidebar { background: var(--sidebar); color: var(--sidebar-ink); padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; color: #fff; }
-.brand-name { font-weight: 800; font-stretch: 120%; font-size: 17px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.1; }
-.brand-sub { font-family: var(--mono); font-size: 10.5px; color: var(--signal); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+.brand-mark { flex: none; }
+.brand-name { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; }
+.brand-sub { font-size: 11.5px; color: #9a9a9a; margin-top: 4px; }
 .sidebar nav { display: flex; flex-direction: column; gap: 4px; }
 .sidebar nav a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 8px; border-radius: var(--radius); color: var(--sidebar-ink); text-decoration: none; font-weight: 500; }
 .sidebar nav a:hover { background: rgba(255, 255, 255, 0.08); }
-.gate { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; background: #2b2b2b; color: var(--signal); font-weight: 800; font-size: 12px; }
+.gate { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; font-family: var(--display); font-weight: 400 !important; background: #2b2b2b; color: var(--signal); font-weight: 800; font-size: 12px; }
 .sidebar nav a.active { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .sidebar nav a.active .gate { background: var(--signal); color: #111; }
 .nav-count { margin-left: auto; background: var(--hold); color: var(--on-hold); font-weight: 700; font-size: 11.5px; min-width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; padding: 0 6px; }
@@ -74,7 +76,7 @@ button { font: inherit; cursor: pointer; }
 .main { padding: 32px 40px 48px; max-width: 1120px; width: 100%; }
 .demo-banner { background: var(--hold); color: var(--on-hold); padding: 8px 16px; border-radius: var(--radius); font-size: 13px; margin-bottom: 24px; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
-.kicker { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #111; background: var(--signal); padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+.kicker { display: inline-block; font-size: 12px; font-weight: 600; color: #111; background: var(--signal); padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
 .subtitle { margin: 8px 0 0; color: var(--ink-2); max-width: 640px; }
 .back { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); text-decoration: none; font-size: 13px; margin-bottom: 8px; min-height: 32px; }
 .back:hover { color: var(--ink); }
@@ -89,7 +91,7 @@ button { font: inherit; cursor: pointer; }
 .empty .icon { color: var(--allow); }
 
 /* Lane signs (status). Tonal container + word, so colour is never the only signal. */
-.sign { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 24px; padding: 0 8px; border-radius: 4px; font-family: var(--font); font-weight: 700; font-stretch: 110%; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.sign { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 24px; padding: 0 8px; border-radius: 999px; font-family: var(--font); font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .sign-allow { background: var(--clear); color: var(--on-clear); }
 .sign-approve { background: var(--hold); color: var(--on-hold); }
 .sign-block { background: var(--deny); color: var(--on-deny); }
@@ -106,8 +108,8 @@ button { font: inherit; cursor: pointer; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; color: inherit; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
 .stat:hover { border-color: #bdbab2; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-.stat-label { font-family: var(--mono); font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
-.stat-value { font-size: 28px; font-weight: 800; font-stretch: 115%; line-height: 1.2; margin-top: 4px; }
+.stat-label { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.stat-value { font-family: var(--display); font-size: 27px; font-weight: 400; line-height: 1.2; margin-top: 4px; }
 .tone-allow { color: var(--allow); }
 .tone-approve { color: var(--approve); }
 .tone-block { color: var(--block); }
@@ -122,7 +124,7 @@ button { font: inherit; cursor: pointer; }
 .how ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .how li { position: relative; padding: 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line-soft); color: var(--ink-2); }
 .how li .icon { color: var(--ink); margin-bottom: 8px; display: block; }
-.how li strong { display: block; color: var(--ink); font-size: 14px; font-stretch: 110%; }
+.how li strong { display: block; color: var(--ink); font-family: var(--display); font-weight: 400; font-size: 14.5px; letter-spacing: 0.02em; }
 .how li p { margin: 4px 0 0; font-size: 12.5px; }
 .how-num { position: absolute; top: 16px; right: 16px; width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; background: var(--signal); color: #111; font-weight: 800; font-size: 12px; }
 
@@ -132,7 +134,7 @@ button { font: inherit; cursor: pointer; }
 .approval-compact { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--approve); border-radius: var(--radius); padding: 16px; }
 .fields { margin: 8px 0 0; display: grid; gap: 8px; }
 .fields > div { display: grid; grid-template-columns: 88px 1fr; gap: 16px; }
-.fields dt { color: var(--ink-2); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
+.fields dt { color: var(--ink-2); font-size: 12.5px; font-weight: 500; padding-top: 2px; }
 .fields dd { margin: 0; word-break: break-word; }
 .decide { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
 .decide input { flex: 1; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; background: var(--surface); color: var(--ink); }
@@ -231,3 +233,4 @@ button { font: inherit; cursor: pointer; }
   .run-facts { grid-column: 2 / -1; }
   .ledger li { grid-template-columns: 40px 1fr; }
 }
+.sidebar-foot .mono-label { color: inherit; }
