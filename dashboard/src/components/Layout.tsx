@@ -55,13 +55,13 @@ export function Layout() {
         </nav>
         <div className="sidebar-foot">
           <span className={`dot ${demo ? "dot-demo" : "dot-live"}`} />
-          <span className="mono-label">{demo ? "Sample data" : "Connected"}</span>
+          <span className="mono-label">{demo ? "Offline" : "Connected"}</span>
         </div>
       </aside>
       <main className="main">
         {demo && (
           <div className="demo-banner">
-            You're looking at sample data. Start the backend to see your own agents.
+            The backend isn't running, so there's nothing to show yet. Start it to see your agents.
           </div>
         )}
         <Outlet context={{ refreshPending: () => api.overview().then((o) => setPending(o.pending_approvals)) }} />

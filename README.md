@@ -4,7 +4,7 @@ A governance and reliability layer for AI agents. Warden sits between an agent a
 
 Built with UAE regulated industries in mind: it recognises Emirates ID numbers, +971 phone numbers and UAE IBANs, and its controls are mapped to the Central Bank of the UAE's responsible-AI guidance and the OWASP Top 10 for LLM applications.
 
-> **Status:** stage 1 foundation (Dec 2026). The gateway, policy engine, UAE PII masking, approval queue, hash-chained audit log and dashboard run end to end on synthetic data. Replay, Presidio and live tool execution are next; see [docs/ROADMAP.md](docs/ROADMAP.md). All demo data is synthetic.
+> **Status:** stage 1 foundation (Dec 2026). The gateway, policy engine, UAE PII masking, approval queue, hash-chained audit log and dashboard run end to end. Replay, Presidio and live tool execution are next; see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![Warden dashboard: step trace of an agent run](docs/images/run-trace.png)
 
@@ -52,7 +52,6 @@ Needs Python 3.12+ with [uv](https://docs.astral.sh/uv/) and Node 22+. No API ke
 # 1. API on http://localhost:8000  (interactive docs at /docs)
 cd backend
 uv sync
-uv run python scripts/seed.py          # synthetic demo runs
 uv run uvicorn warden.main:app --reload
 
 # 2. Dashboard on http://localhost:5173  (second terminal)
@@ -64,7 +63,9 @@ npm run dev
 cd backend && uv run pytest
 ```
 
-If the API isn't running, the dashboard falls back to bundled demo data, so it can also be hosted as a static site.
+The dashboard starts empty. To create your first run, open http://localhost:8000/docs and call `POST /v1/runs`, then the tool endpoints.
+
+If the API isn't running, the dashboard still loads (with empty pages and the agent rules), so it can also be hosted as a static site.
 
 To call the real Claude API, set `WARDEN_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `backend/.env` and run `uv sync --extra llm`. For Postgres, set `WARDEN_DATABASE_URL` and run `uv sync --extra postgres`.
 
@@ -94,11 +95,10 @@ backend/
     llm/client.py      stub model or Claude API
     models.py          tables: runs, steps, approvals, audit_chain, pii_vault
   policies/            one YAML file per agent
-  scripts/seed.py      synthetic demo data
   tests/               PII, policy, injection red-team cases, end-to-end gateway
 dashboard/
   src/
-    api/               typed client, demo fixtures
+    api/               typed client, offline fallback
     pages/             Home, Activity, RunDetail, Approvals, Audit, Rules
     lib/describe.ts    turns raw steps into plain sentences (add new tools here)
     components/        layout and shared UI

@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import { useApi } from "../api/useApi";
 import type { AuditEntry } from "../api/types";
 import { Icon } from "../components/Icon";
-import { Card, Loading, PageHeader, fmtTime, short } from "../components/ui";
+import { Card, Empty, Loading, PageHeader, fmtTime, short } from "../components/ui";
 import { DECISION_TEXT, agentName, resultLabel, toolLabel } from "../lib/describe";
 import type { Decision } from "../api/types";
 
@@ -39,7 +39,9 @@ export function Audit() {
             <strong>{verify.data.ok ? "Seal intact. Nothing has been changed." : `Seal broken at entry #${verify.data.broken_at}. It was changed after it was written.`}</strong>
             <span>
               {verify.data.ok
-                ? `All ${verify.data.checked} entries checked just now. Every fingerprint matches.`
+                ? verify.data.checked === 0
+                  ? "The ledger is empty. Entries appear here as soon as an agent runs."
+                  : `All ${verify.data.checked} entries checked just now. Every fingerprint matches.`
                 : "Everything from that entry on can't be trusted."}
             </span>
           </div>
@@ -49,6 +51,7 @@ export function Audit() {
 
       <Card>
         <Loading {...log} />
+        {log.data?.length === 0 && <Empty icon="audit">No entries yet.</Empty>}
         <ol className="ledger">
           {log.data?.map((e) => (
             <li key={e.seq}>

@@ -1,1 +1,1 @@
-[{"id":"7056ae8c221a","step_id":"b694c21a84c2","run_id":"a97567a393b8","agent":"inbox-triage","tool":"send_email","args_masked":{"to":"<EMAIL_ADDRESS_5f222bee>","body":"Your account update is in progress."},"status":"pending","approver":null,"note":"","created_at":"2026-12-30T15:21:52.910772","decided_at":null}]
+[]

@@ -1,4 +1,4 @@
-# Publishes the dashboard in demo mode (synthetic data, no backend) to GitHub Pages.
+# Publishes the dashboard without a backend (offline mode) to GitHub Pages.
 # One-time setup: repo Settings > Pages > Source: "GitHub Actions".
 name: Dashboard demo
 
