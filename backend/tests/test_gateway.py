@@ -96,3 +96,11 @@ def test_keys_are_enforced_when_set(client):
         assert status["status"] == "approved"
     finally:
         s.agent_key = s.reviewer_key = ""
+
+
+def test_ended_run_takes_no_more_steps(client):
+    run = client.post("/v1/runs", json={"agent": "inbox-triage"}).json()
+    assert client.post(f"/v1/runs/{run['id']}/end").status_code == 200
+    r = client.post(f"/v1/runs/{run['id']}/tool", json={"tool": "read_email", "args": {}})
+    assert r.status_code == 409
+    assert client.post(f"/v1/runs/{run['id']}/end?status=whatever").status_code in (409, 422)

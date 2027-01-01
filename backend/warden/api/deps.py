@@ -37,3 +37,10 @@ def require_agent_key(x_warden_key: str | None = Header(default=None)) -> None:
 
 def require_reviewer_key(x_warden_key: str | None = Header(default=None)) -> None:
     _check(get_settings().reviewer_key, x_warden_key)
+
+
+def get_open_run(run: Run = Depends(get_run)) -> Run:
+    """A run that has ended takes no more steps; an agent can't add to a closed record."""
+    if run.status != "running":
+        raise HTTPException(409, f"run {run.id} has already ended ({run.status})")
+    return run

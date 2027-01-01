@@ -27,9 +27,9 @@ class Policy:
             return "block", f"step limit reached ({self.max_steps})"
         # Explicit block beats everything except an exact allow/approve entry,
         # and the default `block: ["*"]` catches anything not listed.
-        if tool in self.approve or _match(tool, self.approve):
+        if _match(tool, self.approve):
             return "approve", f"'{tool}' needs human approval under policy {self.agent}"
-        if tool in self.allow or _match(tool, self.allow):
+        if _match(tool, self.allow):
             return "allow", f"'{tool}' is on the allowlist"
         if _match(tool, self.block):
             return "block", f"'{tool}' is not on the allowlist for {self.agent}"
@@ -37,7 +37,9 @@ class Policy:
 
 
 def _match(tool: str, patterns: list[str]) -> bool:
-    return any(fnmatch.fnmatch(tool, p) for p in patterns)
+    # fnmatchcase, not fnmatch: fnmatch ignores case on Windows, so "SEND_EMAIL"
+    # would match an allow rule for "send_email" there and nowhere else.
+    return any(fnmatch.fnmatchcase(tool, p) for p in patterns)
 
 
 def parse_policy(text: str) -> Policy:

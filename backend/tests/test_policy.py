@@ -30,3 +30,9 @@ def test_deny_by_default_without_block_list():
 
 def test_version_changes_with_content():
     assert parse_policy(POLICY).version != parse_policy(POLICY + "\n# edit").version
+
+
+def test_tool_names_are_case_sensitive_everywhere():
+    p = parse_policy("agent: a\ntools:\n  allow: [send_email]\n")
+    assert p.decide("send_email")[0] == "allow"
+    assert p.decide("SEND_EMAIL")[0] == "block"

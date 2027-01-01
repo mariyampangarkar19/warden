@@ -1,6 +1,6 @@
 """What the dashboard reads. Read-mostly, plus approve/reject."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -51,13 +51,13 @@ def _stats(run: Run) -> RunStats:
 
 
 @router.get("/runs", response_model=list[RunSummary])
-def list_runs(limit: int = 50, session: Session = Depends(get_session)):
+def list_runs(limit: int = Query(50, ge=1, le=500), session: Session = Depends(get_session)):
     runs = session.scalars(select(Run).order_by(Run.started_at.desc()).limit(limit)).all()
     return [RunSummary(**RunOut.model_validate(r).model_dump(), stats=_stats(r)) for r in runs]
 
 
 @router.get("/catches", response_model=list[CatchOut])
-def catches(limit: int = 20, session: Session = Depends(get_session)):
+def catches(limit: int = Query(20, ge=1, le=200), session: Session = Depends(get_session)):
     """Recent steps where Warden stepped in: blocked, held for approval, or masked personal data."""
     steps = session.scalars(select(Step).order_by(Step.created_at.desc()).limit(500)).all()
     out = []
@@ -93,7 +93,7 @@ def decide(approval_id: str, body: ApprovalDecisionIn, session: Session = Depend
 
 
 @router.get("/audit", response_model=list[AuditEntryOut])
-def audit(limit: int = 200, session: Session = Depends(get_session)):
+def audit(limit: int = Query(200, ge=1, le=2000), session: Session = Depends(get_session)):
     return session.scalars(select(AuditEntry).order_by(AuditEntry.seq.desc()).limit(limit)).all()
 
 

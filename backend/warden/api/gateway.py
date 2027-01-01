@@ -1,10 +1,12 @@
 """What agents call. Everything an agent does goes through these four endpoints."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from warden import service
-from warden.api.deps import get_policies, get_run, policy_for, require_agent_key
+from warden.api.deps import get_open_run, get_policies, policy_for, require_agent_key
 from warden.db import get_session
 from warden.guards.policy import Policy
 from warden.llm.client import get_client
@@ -23,7 +25,7 @@ def start_run(body: RunCreate, session: Session = Depends(get_session),
 
 
 @router.post("/runs/{run_id}/model", response_model=GuardResult)
-def model_call(body: ModelCallIn, run: Run = Depends(get_run), session: Session = Depends(get_session),
+def model_call(body: ModelCallIn, run: Run = Depends(get_open_run), session: Session = Depends(get_session),
                policies: dict[str, Policy] = Depends(get_policies)):
     r = service.model_call(session, run, policy_for(run, policies), get_client(),
                            body.messages, body.system, body.max_tokens)
@@ -33,7 +35,7 @@ def model_call(body: ModelCallIn, run: Run = Depends(get_run), session: Session 
 
 
 @router.post("/runs/{run_id}/tool", response_model=GuardResult)
-def tool_call(body: ToolCallIn, run: Run = Depends(get_run), session: Session = Depends(get_session),
+def tool_call(body: ToolCallIn, run: Run = Depends(get_open_run), session: Session = Depends(get_session),
               policies: dict[str, Policy] = Depends(get_policies)):
     r = service.tool_call(session, run, policy_for(run, policies), body.tool, body.args)
     s, a = r["step"], r["approval"]
@@ -42,7 +44,7 @@ def tool_call(body: ToolCallIn, run: Run = Depends(get_run), session: Session = 
 
 
 @router.post("/runs/{run_id}/tool-result", response_model=GuardResult)
-def tool_result(body: ToolResultIn, run: Run = Depends(get_run), session: Session = Depends(get_session),
+def tool_result(body: ToolResultIn, run: Run = Depends(get_open_run), session: Session = Depends(get_session),
                 policies: dict[str, Policy] = Depends(get_policies)):
     r = service.tool_result(session, run, policy_for(run, policies), body.tool, body.content)
     s = r["step"]
@@ -53,7 +55,8 @@ def tool_result(body: ToolResultIn, run: Run = Depends(get_run), session: Sessio
 
 
 @router.post("/runs/{run_id}/end", response_model=RunOut)
-def end_run(status: str = "done", run: Run = Depends(get_run), session: Session = Depends(get_session)):
+def end_run(status: Literal["done", "failed"] = "done", run: Run = Depends(get_open_run),
+            session: Session = Depends(get_session)):
     return service.end_run(session, run, status)
 
 
