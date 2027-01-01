@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from warden import service
-from warden.api.deps import get_policies, get_run
+from warden.api.deps import get_policies, get_run, require_reviewer_key
 from warden.audit import chain
 from warden.db import get_session
 from warden.guards.policy import Policy
@@ -82,7 +82,7 @@ def list_approvals(status: str | None = "pending", session: Session = Depends(ge
     return session.scalars(stmt).all()
 
 
-@router.post("/approvals/{approval_id}", response_model=ApprovalOut)
+@router.post("/approvals/{approval_id}", response_model=ApprovalOut, dependencies=[Depends(require_reviewer_key)])
 def decide(approval_id: str, body: ApprovalDecisionIn, session: Session = Depends(get_session)):
     a = session.get(Approval, approval_id)
     if a is None:

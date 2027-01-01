@@ -63,6 +63,8 @@ npm run dev
 cd backend && uv run pytest
 ```
 
+**Keys.** On your laptop the API is open. Anywhere else, set `WARDEN_AGENT_KEY` and `WARDEN_REVIEWER_KEY` in `backend/.env`. Agents send the agent key as the `X-Warden-Key` header; approving or rejecting needs the reviewer key (for local testing, put it in `dashboard/.env.local` as `VITE_REVIEWER_KEY`). Agents can check a held action with `GET /v1/approvals/{id}`. After pulling a change to the tables, delete `backend/warden.db`; migrations come in stage 2.
+
 The dashboard starts empty. To create your first run, open http://localhost:8000/docs and call `POST /v1/runs`, then the tool endpoints.
 
 If the API isn't running, the dashboard still loads (with empty pages and the agent rules), so it can also be hosted as a static site.

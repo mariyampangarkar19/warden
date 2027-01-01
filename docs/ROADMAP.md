@@ -15,8 +15,9 @@
 
 ## Stage 2: real guardrails
 
-- [ ] API keys: one per agent for `/v1`, and a signed-in reviewer for approvals (today anyone who can reach the API can approve, and the approver name is free text)
-- [ ] Let the agent check an approval's result (`GET /v1/approvals/{id}`) so a held action can resume
+- [x] Shared keys: `WARDEN_AGENT_KEY` for `/v1`, `WARDEN_REVIEWER_KEY` for approve/reject
+- [ ] One key per agent, and a signed-in reviewer so the approver name comes from the login, not a text field
+- [x] Let the agent check an approval's result (`GET /v1/approvals/{id}`) so a held action can resume
 - [ ] Close the bypass: keep tool credentials inside Warden (tool registry) so an agent can't skip the gateway and call the tool directly
 - [ ] Database migrations (Alembic) so schema changes don't mean deleting `warden.db`
 - [ ] Wrap the inbox triage agent from backoffice-agents: point its model and tool calls at `/v1`

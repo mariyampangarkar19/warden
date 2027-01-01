@@ -11,6 +11,7 @@ import policiesFx from "./fixtures/policies.json";
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
 let demo = import.meta.env.VITE_DEMO === "1";
+const REVIEWER_KEY: string | undefined = import.meta.env.VITE_REVIEWER_KEY;
 const listeners = new Set<(demo: boolean) => void>();
 
 export const isDemo = () => demo;
@@ -75,9 +76,14 @@ export const api = {
     }
     const res = await fetch(`${BASE}/api/approvals/${id}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        // Local use only: anything in a VITE_ variable ends up in the built files.
+        ...(REVIEWER_KEY ? { "X-Warden-Key": REVIEWER_KEY } : {}),
+      },
       body: JSON.stringify({ approve, note, approver }),
     });
+    if (res.status === 401) throw new Error("The backend needs a reviewer key. Set VITE_REVIEWER_KEY in dashboard/.env.local.");
     if (!res.ok) throw new Error(await res.text());
     return res.json();
   },

@@ -1,6 +1,9 @@
-from fastapi import Depends, HTTPException, Request
+import hmac
+
+from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from warden.config import get_settings
 from warden.db import get_session
 from warden.guards.policy import Policy
 from warden.models import Run
@@ -21,3 +24,16 @@ def policy_for(run: Run, policies: dict[str, Policy]) -> Policy:
     if run.agent not in policies:
         raise HTTPException(409, f"no policy loaded for agent {run.agent}")
     return policies[run.agent]
+
+
+def _check(expected: str, given: str | None) -> None:
+    if expected and not hmac.compare_digest(expected, given or ""):
+        raise HTTPException(401, "missing or wrong X-Warden-Key")
+
+
+def require_agent_key(x_warden_key: str | None = Header(default=None)) -> None:
+    _check(get_settings().agent_key, x_warden_key)
+
+
+def require_reviewer_key(x_warden_key: str | None = Header(default=None)) -> None:
+    _check(get_settings().reviewer_key, x_warden_key)

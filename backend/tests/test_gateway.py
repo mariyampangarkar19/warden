@@ -73,3 +73,26 @@ def test_blocked_tool_result_is_withheld(client):
     body = r.json()
     assert body["decision"] == "block"
     assert body["masked"] == ""
+
+
+def test_keys_are_enforced_when_set(client):
+    from warden.config import get_settings
+
+    s = get_settings()
+    s.agent_key, s.reviewer_key = "agent-secret", "reviewer-secret"
+    try:
+        assert client.post("/v1/runs", json={"agent": "inbox-triage"}).status_code == 401
+        h = {"X-Warden-Key": "agent-secret"}
+        run = client.post("/v1/runs", json={"agent": "inbox-triage"}, headers=h).json()
+        tool = client.post(f"/v1/runs/{run['id']}/tool", headers=h,
+                           json={"tool": "send_email", "args": {"to": "a@b.ae", "body": "hi"}}).json()
+        aid = tool["approval_id"]
+        decision = {"approve": True, "approver": "reviewer", "note": ""}
+        assert client.post(f"/api/approvals/{aid}", json=decision).status_code == 401
+        assert client.post(f"/api/approvals/{aid}", json=decision, headers=h).status_code == 401
+        ok = client.post(f"/api/approvals/{aid}", json=decision, headers={"X-Warden-Key": "reviewer-secret"})
+        assert ok.status_code == 200
+        status = client.get(f"/v1/approvals/{aid}", headers=h).json()
+        assert status["status"] == "approved"
+    finally:
+        s.agent_key = s.reviewer_key = ""

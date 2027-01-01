@@ -4,14 +4,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from warden import service
-from warden.api.deps import get_policies, get_run, policy_for
+from warden.api.deps import get_policies, get_run, policy_for, require_agent_key
 from warden.db import get_session
 from warden.guards.policy import Policy
 from warden.llm.client import get_client
-from warden.models import Run
-from warden.schemas import GuardResult, ModelCallIn, RunCreate, RunOut, ToolCallIn, ToolResultIn
+from warden.models import Approval, Run
+from warden.schemas import ApprovalOut, GuardResult, ModelCallIn, RunCreate, RunOut, ToolCallIn, ToolResultIn
 
-router = APIRouter(prefix="/v1", tags=["gateway"])
+router = APIRouter(prefix="/v1", tags=["gateway"], dependencies=[Depends(require_agent_key)])
 
 
 @router.post("/runs", response_model=RunOut, status_code=201)
@@ -55,3 +55,12 @@ def tool_result(body: ToolResultIn, run: Run = Depends(get_run), session: Sessio
 @router.post("/runs/{run_id}/end", response_model=RunOut)
 def end_run(status: str = "done", run: Run = Depends(get_run), session: Session = Depends(get_session)):
     return service.end_run(session, run, status)
+
+
+@router.get("/approvals/{approval_id}", response_model=ApprovalOut)
+def approval_status(approval_id: str, session: Session = Depends(get_session)):
+    """Lets an agent check whether a held action was approved, so it can go ahead or give up."""
+    a = session.get(Approval, approval_id)
+    if a is None:
+        raise HTTPException(404, "approval not found")
+    return a
