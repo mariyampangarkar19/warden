@@ -1,6 +1,6 @@
 # Warden: architecture
 
-Status: draft (Dec 2026). Warden first wraps the inbox triage agent from [backoffice-agents](https://github.com/mariyampangarkar19/backoffice-agents), then any agent that speaks to it over HTTP.
+Status: stage 1 built (Dec 2026). Warden first wraps the inbox triage agent from [backoffice-agents](https://github.com/mariyampangarkar19/backoffice-agents), then any agent that speaks to it over HTTP.
 
 ## Principles
 
@@ -17,7 +17,7 @@ Status: draft (Dec 2026). Warden first wraps the inbox triage agent from [backof
 | Component | Responsibility |
 |---|---|
 | Gateway (FastAPI) | Single entry point for model calls and tool calls; attaches run and step ids |
-| PII masker | Presidio analyzers plus custom recognizers for Emirates ID, +971 numbers, AE IBANs; reversible tokens kept in a vault table |
+| PII masker | Regex recognizers for Emirates ID, +971 numbers, AE IBANs and email (stage 1); Presidio for names and free text (stage 2); reversible tokens kept in a vault table |
 | Policy engine | Loads one YAML policy per agent: allowed tools, approval rules, limits |
 | Injection screen | Scores tool and document output for embedded instructions before returning it |
 | Approval service | Queue of pending actions; approve or reject with a reason; timeouts |
@@ -47,7 +47,7 @@ pii:
 | `runs` | One row per agent run: agent, policy version, model, status |
 | `steps` | Each model or tool call: masked input, output, decision, latency, cost |
 | `approvals` | Pending and decided actions, approver, reason, timestamps |
-| `audit_chain` | Append-only entries with `hash` and `prev_hash` |
+| `audit_chain` | Append-only entries with `ts`, `hash` and `prev_hash` |
 | `pii_vault` | Token to original value, encrypted at rest, access logged |
 
 ## Testing
@@ -57,6 +57,10 @@ pii:
 - A deliberately weakened guardrail must make CI fail
 - Audit chain verify runs in CI against a seeded log
 
+## Storage
+
+SQLite file by default (zero setup, free). The same SQLAlchemy models run on Postgres by changing `WARDEN_DATABASE_URL`. The audit timestamp is stored as an ISO string so the hashed bytes are identical on both.
+
 ## Run locally
 
-Docker Compose brings up the gateway, Postgres and the dashboard with synthetic demo data.
+See the README. Two commands: `uvicorn` for the API, `npm run dev` for the dashboard. Docker Compose can come later if reviewers need one command.
