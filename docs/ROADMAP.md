@@ -15,6 +15,8 @@
 
 ## Stage 2: real guardrails
 
+- [ ] First: an MCP proxy in front of the agent's tools, so agents need no code change and never hold tool credentials (see Pipelock, agentgateway)
+- [ ] Approval alerts (Slack or email) and a timeout that rejects by default
 - [x] Shared keys: `WARDEN_AGENT_KEY` for `/v1`, `WARDEN_REVIEWER_KEY` for approve/reject
 - [ ] One key per agent, and a signed-in reviewer so the approver name comes from the login, not a text field
 - [x] Let the agent check an approval's result (`GET /v1/approvals/{id}`) so a held action can resume
@@ -26,7 +28,7 @@
 - [ ] Passport numbers and card numbers (with Luhn check)
 - [ ] Encrypt `pii_vault.original` at rest; log every unmask
 - [ ] Unmask arguments only when an approved tool actually runs
-- [ ] Approval timeouts, and approval by amount (e.g. payments over AED 5,000)
+- [ ] Approval by amount (e.g. payments over AED 5,000)
 - [ ] Stronger injection screen: classifier or LLM judge behind the same `screen()` function
 
 ## Stage 3: replay and evals
