@@ -45,6 +45,19 @@ export function Home() {
         </div>
       )}
 
+      {ov.data && ov.data.runs === 0 && (
+        <div className="section-gap">
+        <Card title="Connect your first agent" hint={`Point your agent's calls at ${BRAND.name} and its steps show up here.`}>
+          <ol className="onboard">
+            <li>Start a run: <code className="snippet">POST /v1/runs {"{\"agent\": \"inbox-triage\"}"}</code></li>
+            <li>Before each tool runs, ask first: <code className="snippet">POST /v1/runs/&#123;id&#125;/tool</code>. Go ahead only on <strong>allow</strong>.</li>
+            <li>Pass anything the tool returns through <code className="snippet">POST /v1/runs/&#123;id&#125;/tool-result</code> before the agent reads it.</li>
+          </ol>
+          <p className="meta">Try it by hand at <a className="link" href="http://localhost:8000/docs" target="_blank" rel="noreferrer">localhost:8000/docs</a>. Each agent needs a rules file in <code>backend/policies/</code>.</p>
+        </Card>
+        </div>
+      )}
+
       <div className="home-grid">
         <Card
           title="Needs your OK"
