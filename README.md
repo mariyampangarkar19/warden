@@ -79,6 +79,7 @@ POST /v1/runs/{id}/model            {"messages": [...]}                 -> maske
 POST /v1/runs/{id}/tool             {"tool": "send_email", "args": {}}  -> allow | approve | block
 POST /v1/runs/{id}/tool-result      {"tool": "...", "content": "..."}   -> screened for injection
 POST /v1/runs/{id}/end
+GET  /v1/approvals/{id}                                                 -> pending | approved | rejected
 ```
 
 The dashboard reads `/api/*`: overview, runs with counts, catches (steps where Warden stepped in), approvals (approve or reject), audit log and chain verify, policies.
