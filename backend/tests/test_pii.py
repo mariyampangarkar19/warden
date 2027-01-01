@@ -45,3 +45,12 @@ def test_nested_objects_and_unmask():
 
 def test_clean_text_untouched():
     assert mask_text("Quarterly report attached.").found == []
+
+
+def test_token_is_keyed_not_a_plain_hash():
+    import hashlib
+
+    value = "784-1990-1234567-1"
+    r = mask_text(f"ID {value}")
+    plain = hashlib.sha256(value.encode()).hexdigest()
+    assert plain[:8] not in r.text and plain[:16] not in r.text

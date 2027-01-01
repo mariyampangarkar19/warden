@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from warden.db import Base
@@ -33,6 +33,8 @@ class Run(Base):
 
 class Step(Base):
     __tablename__ = "steps"
+    # Two requests racing for the same step number fail loudly instead of sharing it
+    __table_args__ = (UniqueConstraint("run_id", "index"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
@@ -78,7 +80,8 @@ class AuditEntry(Base):
     payload: Mapped[dict] = mapped_column(JSON)
     # Stored as an ISO string so the hashed value is byte-identical on SQLite and Postgres
     ts: Mapped[str] = mapped_column(String(40))
-    prev_hash: Mapped[str] = mapped_column(String(64))
+    # Unique, so two writers racing on the same last entry can't fork the chain silently
+    prev_hash: Mapped[str] = mapped_column(String(64), unique=True)
     hash: Mapped[str] = mapped_column(String(64))
 
 

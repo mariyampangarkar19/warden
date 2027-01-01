@@ -6,7 +6,10 @@ keeping these UAE recognizers as custom Presidio PatternRecognizers.
 """
 
 import hashlib
+import hmac
+import os
 import re
+import secrets
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -40,10 +43,17 @@ class MaskResult:
     vault: dict[str, tuple[str, str]] = field(default_factory=dict)  # token -> (entity, original)
 
 
+# Tokens are keyed with a secret. A plain hash of an Emirates ID or phone number can be
+# reversed by trying every possible value, so the key must stay out of the logs and the
+# database. Set WARDEN_TOKEN_SECRET to keep tokens stable across restarts; without it a
+# random key is made at start-up, so tokens only match within one process.
+_SECRET = (os.environ.get("WARDEN_TOKEN_SECRET") or secrets.token_hex(32)).encode()
+
+
 def _token(entity: str, value: str) -> str:
     # Same value always gets the same token within a deployment, so the model can
     # still tell "the same customer" apart from "a different customer".
-    digest = hashlib.sha256(value.encode()).hexdigest()[:8]
+    digest = hmac.new(_SECRET, value.encode(), hashlib.sha256).hexdigest()[:16]
     return f"<{entity}_{digest}>"
 
 

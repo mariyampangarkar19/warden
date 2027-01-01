@@ -46,7 +46,9 @@ def tool_result(body: ToolResultIn, run: Run = Depends(get_run), session: Sessio
                 policies: dict[str, Policy] = Depends(get_policies)):
     r = service.tool_result(session, run, policy_for(run, policies), body.tool, body.content)
     s = r["step"]
-    return GuardResult(step_id=s.id, decision=s.decision, reason=s.reason, masked=r["masked"],
+    # Blocked content is withheld: the agent should never read text flagged as an injection
+    masked = "" if s.decision == "block" else r["masked"]
+    return GuardResult(step_id=s.id, decision=s.decision, reason=s.reason, masked=masked,
                        pii_found=s.pii_found, injection_flags=s.injection_flags)
 
 
